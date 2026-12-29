@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: TimescaleDB
+    uid: timescale
+    type: grafana-postgresql-datasource
+    url: tsdb:5432
+    user: noel
+    isDefault: true
+    jsonData:
+      database: fabrica
+      sslmode: disable
+      postgresVersion: 1600
+      timescaledb: true
+    secureJsonData:
+      password: noel

@@ -1,0 +1,5 @@
+sistema;filas;segundos;bytes
+PostgreSQL;500000;3.3;117235712
+TimescaleDB;500000;4.7;114065408
+QuestDB;500000;1.5;49517473
+InfluxDB;500000;7.2;53203896

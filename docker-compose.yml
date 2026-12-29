@@ -1,0 +1,66 @@
+# Bases de datos de series temporales en IoT
+# Se arranca con: docker compose up -d
+
+services:
+  tsdb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: series-timescaledb
+    shm_size: 1g
+    environment:
+      POSTGRES_USER: noel
+      POSTGRES_PASSWORD: noel
+      POSTGRES_DB: fabrica
+    ports:
+      - "5433:5432"
+    volumes:
+      - tsdb-data:/var/lib/postgresql/data
+      - ./datos:/datos:ro
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: series-influxdb
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: noel
+      DOCKER_INFLUXDB_INIT_PASSWORD: noel12345
+      DOCKER_INFLUXDB_INIT_ORG: demo
+      DOCKER_INFLUXDB_INIT_BUCKET: fabrica
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: token-demo
+      # pasa pronto los datos de la WAL a ficheros TSM comprimidos, para poder medir el espacio al acabar la carga
+      INFLUXD_STORAGE_CACHE_SNAPSHOT_WRITE_COLD_DURATION: 10s
+      INFLUXD_STORAGE_COMPACT_FULL_WRITE_COLD_DURATION: 30s
+    ports:
+      - "8086:8086"
+    volumes:
+      - influx-data:/var/lib/influxdb2
+
+  questdb:
+    image: questdb/questdb:latest
+    container_name: series-questdb
+    environment:
+      QDB_CAIRO_SQL_COPY_ROOT: /datos
+    ports:
+      - "9000:9000"
+      - "8812:8812"
+    volumes:
+      - questdb-data:/var/lib/questdb
+      - ./datos:/datos:ro
+
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: series-grafana
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - tsdb
+
+volumes:
+  tsdb-data:
+  influx-data:
+  questdb-data:

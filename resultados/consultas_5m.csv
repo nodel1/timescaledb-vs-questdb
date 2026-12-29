@@ -1,0 +1,22 @@
+sistema;consulta;mediana_ms
+PostgreSQL;C1;4.9
+TimescaleDB;C1;5.3
+PostgreSQL;C2;636.2
+TimescaleDB;C2;184.2
+PostgreSQL;C3;1.0
+TimescaleDB;C3;22.8
+PostgreSQL;C4;1619.5
+TimescaleDB;C4;703.0
+TimescaleDB comprimida;C1;3.6
+TimescaleDB comprimida;C2;463.1
+TimescaleDB comprimida;C3;32.3
+TimescaleDB comprimida;C4;1012.3
+TimescaleDB agregado continuo;C2;1.2
+QuestDB;C1;17.4
+QuestDB;C2;22.4
+QuestDB;C3;6.0
+QuestDB;C4;24.9
+InfluxDB;C1;23.3
+InfluxDB;C2;20.6
+InfluxDB;C3;11.9
+InfluxDB;C4;661.3

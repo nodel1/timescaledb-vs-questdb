@@ -1,0 +1,380 @@
+{
+ "uid": "fabrica",
+ "title": "Fábrica 2040 - Monitorización de sensores",
+ "timezone": "utc",
+ "schemaVersion": 39,
+ "time": {
+  "from": "2040-03-01T00:00:00.000Z",
+  "to": "2040-06-01T00:00:00.000Z"
+ },
+ "refresh": "",
+ "panels": [
+  {
+   "type": "stat",
+   "title": "Lecturas recibidas en el periodo",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT sum(lecturas) AS \"Lecturas\" FROM lecturas_dia WHERE $__timeFilter(dia)"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2F5597"
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "id": 1,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Lecturas con riesgo de fallo en 7 días",
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT sum(alertas_fallo) AS \"Alertas\" FROM lecturas_dia WHERE $__timeFilter(dia)"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#C55A11"
+     },
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "id": 2,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Consumo medio de la planta",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT sum(consumo_medio*lecturas)/sum(lecturas) AS \"kW\" FROM lecturas_dia WHERE $__timeFilter(dia)"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2F5597"
+     },
+     "unit": "kwatt",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "id": 3,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  },
+  {
+   "type": "stat",
+   "title": "Temperatura media",
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT sum(temp_media*lecturas)/sum(lecturas) AS \"ºC\" FROM lecturas_dia WHERE $__timeFilter(dia)"
+    }
+   ],
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "value",
+    "graphMode": "none"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2F5597"
+     },
+     "unit": "celsius",
+     "decimals": 1
+    },
+    "overrides": []
+   },
+   "id": 4,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Temperatura media diaria por tipo de máquina (ºC)",
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 12,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT dia AS time, machine_type AS metric, temp_media AS value FROM lecturas_dia WHERE $__timeFilter(dia) AND machine_type IN ('Furnace','Boiler','CNC_Mill','Industrial_Chiller') ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    }
+   },
+   "id": 5,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Consumo eléctrico medio diario de toda la planta (kW)",
+   "gridPos": {
+    "x": 12,
+    "y": 5,
+    "w": 12,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "time_series",
+     "rawSql": "SELECT dia AS time, sum(consumo_medio*lecturas)/sum(lecturas) AS \"Consumo medio\" FROM lecturas_dia WHERE $__timeFilter(dia) GROUP BY 1 ORDER BY 1"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "kwatt",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#2F5597"
+     },
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 15
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    }
+   },
+   "id": 6,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  },
+  {
+   "type": "bargauge",
+   "title": "Temperatura media por tipo de máquina (10 más altas)",
+   "gridPos": {
+    "x": 0,
+    "y": 15,
+    "w": 10,
+    "h": 11
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT machine_type AS \"Tipo\", sum(temp_media*lecturas)/sum(lecturas) AS \"Temperatura\" FROM lecturas_dia WHERE $__timeFilter(dia) GROUP BY 1 ORDER BY 2 DESC LIMIT 10"
+    }
+   ],
+   "options": {
+    "orientation": "horizontal",
+    "displayMode": "basic",
+    "reduceOptions": {
+     "values": true,
+     "calcs": []
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius",
+     "decimals": 1,
+     "min": 0,
+     "color": {
+      "mode": "continuous-BlYlRd"
+     }
+    },
+    "overrides": []
+   },
+   "id": 7,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  },
+  {
+   "type": "table",
+   "title": "Últimas lecturas recibidas",
+   "gridPos": {
+    "x": 10,
+    "y": 15,
+    "w": 14,
+    "h": 11
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "grafana-postgresql-datasource",
+      "uid": "timescale"
+     },
+     "rawQuery": true,
+     "editorMode": "code",
+     "format": "table",
+     "rawSql": "SELECT reading_ts AS \"Instante\", machine_id AS \"Máquina\", machine_type AS \"Tipo\", temperature_c AS \"Temp. (ºC)\", vibration_mms AS \"Vibración (mm/s)\", power_consumption_kw AS \"Consumo (kW)\" FROM lecturas_ts WHERE $__timeFilter(reading_ts) ORDER BY reading_ts DESC LIMIT 12"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "showHeader": true
+   },
+   "id": 8,
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "timescale"
+   }
+  }
+ ],
+ "editable": true
+}
